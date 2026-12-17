@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <title>{{ student.first_name }} - Kurne Institute</title>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2>Student Institute</h2>
+        <div class="nav-links">
+            <a href="{% url 'home' %}" class="nav-btn">← Back to List</a>
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </div>
+
+    <!-- Detail Container -->
+    <div class="detail-container">
+
+        <h1>Student Details</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="detail-card">
+
+            {% if student.photo %}
+                <img src="{{ student.photo.url }}" alt="{{ student.first_name }}" class="detail-photo">
+            {% else %}
+                <div class="detail-photo-placeholder">No Photo</div>
+            {% endif %}
+
+            <div class="detail-info">
+
+                <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+
+                <p><strong>Age:</strong> {{ student.age }}</p>
+                <p><strong>Email:</strong> {{ student.email }}</p>
+                <p><strong>Branch:</strong> {{ student.branch }}</p>
+                <p><strong>Phone:</strong> {{ student.phone_number }}</p>
+
+                <div class="fees-detail">
+                    <p><strong>Total Fees:</strong> ₹{{ student.total_fees }}</p>
+                    <p><strong>Fees Paid:</strong> ₹{{ student.fees_paid }}</p>
+                    <p><strong>Remaining:</strong> ₹{{ student.fees_remaining }}</p>
+                </div>
+
+                <p class="dates">
+                    <small>Joined: {{ student.created_at|date:"d M Y" }}</small><br>
+                    <small>Last Updated: {{ student.updated_at|date:"d M Y, H:i" }}</small>
+                </p>
+
+                <div class="detail-actions">
+                    <a href="{% url 'edit_student' student.id %}" class="btn-edit">✏️ Edit</a>
+                    <a href="{% url 'delete_student' student.id %}" class="btn-delete"
+                       onclick="return confirm('Are you sure you want to delete {{ student.first_name }}?');">
+                        🗑 Delete
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

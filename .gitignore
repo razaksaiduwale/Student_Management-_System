@@ -1,0 +1,32 @@
+# Virtual environments
+venv/
+env/
+.venv/
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Environment and secrets
+.env
+*.key
+
+# Local database and uploaded/generated files
+db.sqlite3
+media/
+staticfiles/
+
+# Editors
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Keep a sanitized environment template
+!.env.example

@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <title>Student List - Kurne Institute</title>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <div class="navbar">
+        <h2>Student Institute</h2>
+        <div class="nav-links">
+            <span>Hi, {{ request.user.username }}</span>
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <h1>Student List</h1>
+        <div class="page-actions">
+    <a href="{% url 'export_students_csv' %}{% if query %}?q={{ query }}{% endif %}"
+       class="btn-export">
+        📥 Export CSV
+    </a>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Search Bar -->
+        <div class="toolbar">
+            <form method="GET" class="search-form">
+
+                <div class="search-input-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" name="q"
+                        placeholder="Search by name, email, phone..."
+                        value="{{ query }}"
+                        autocomplete="off">
+                </div>
+
+                <button type="submit" class="btn-search">Search</button>
+
+                {% if query %}
+                    <a href="{% url 'home' %}" class="btn-clear">✕ Clear</a>
+                {% endif %}
+
+            </form>
+        </div>
+
+        <!-- Result Info -->
+        {% if query or branch_filter %}
+            <p class="result-info">
+                Found <strong>{{ page_obj.paginator.count }}</strong> student{{ page_obj.paginator.count|pluralize }}
+                {% if query %} for "<strong>{{ query }}</strong>"{% endif %}
+                {% if branch_filter %} in <strong>{{ branch_filter }}</strong>{% endif %}
+            </p>
+        {% endif %}
+
+        <!-- Student Table -->
+        {% if students %}
+        <table class="student-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Branch</th>
+                    <th>Phone</th>
+                    <th>Fees</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for i in students %}
+                <tr>
+                    <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+
+                    <td>
+                        <a href="{% url 'student_detail' i.id %}" class="student-link">
+                            {{ i.first_name }} {{ i.last_name }}
+                        </a>
+                    </td>
+
+                    <td>{{ i.email }}</td>
+                    <td><span class="branch-badge">{{ i.branch }}</span></td>
+                    <td>{{ i.phone_number }}</td>
+
+                    <td>
+                        <span class="fee-paid">₹{{ i.fees_paid }}</span>
+                        /
+                        <span class="fee-total">₹{{ i.total_fees }}</span>
+                    </td>
+
+                    <td class="actions">
+                        <a href="{% url 'edit_student' i.id %}" class="btn-edit">✏️ Edit</a>
+                        <a href="{% url 'delete_student' i.id %}" class="btn-delete"
+                           onclick="return confirm('Delete {{ i.first_name }}?');">
+                           🗑 Delete
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}" class="page-link">« First</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}" class="page-link">‹ Prev</a>
+            {% endif %}
+
+            <span class="page-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}" class="page-link">Next ›</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if branch_filter %}&branch={{ branch_filter }}{% endif %}" class="page-link">Last »</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+            <p class="empty">
+                {% if query or branch_filter %}
+                    No students found matching your search.
+                {% else %}
+                    No students yet. Click "+ Add New Student" to add one.
+                {% endif %}
+            </p>
+        {% endif %}
+
+        <div class="add-btn-wrap">
+            <a href="{% url 'add_student' %}" class="btn-add">+ Add New Student</a>
+        </div>
+
+    </div>
+
+</body>
+</html>

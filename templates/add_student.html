@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <title>Add Student - Kurne Institute</title>
+</head>
+<body>
+
+    <div class="navbar">
+        <h2>Student Institute</h2>
+        <div class="nav-links">
+            <a href="{% url 'home' %}" class="nav-btn">← Back to List</a>
+        </div>
+    </div>
+
+    <div class="form-container">
+        <h1>Add New Student</h1>
+
+        {% if errors %}
+            <div class="error-box">
+                <strong>⚠️ Please fix the following errors:</strong>
+                <ul>
+                    {% for error in errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name"
+                           value="{{ form_data.first_name|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name"
+                           value="{{ form_data.last_name|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age"
+                           value="{{ form_data.age|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email"
+                           value="{{ form_data.email|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Branch</label>
+                    <select name="branch" required>
+                        <option value="PCM" {% if form_data.branch == 'PCM' %}selected{% endif %}>PCM</option>
+                        <option value="PCB" {% if form_data.branch == 'PCB' %}selected{% endif %}>PCB</option>
+                        <option value="PCMB" {% if form_data.branch == 'PCMB' %}selected{% endif %}>PCMB</option>
+                        <option value="Commerce" {% if form_data.branch == 'Commerce' %}selected{% endif %}>Commerce</option>
+                        <option value="Arts" {% if form_data.branch == 'Arts' %}selected{% endif %}>Arts</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone_number"
+                           value="{{ form_data.phone_number|default:'' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Total Fees</label>
+                    <input type="number" step="0.01" name="total_fees"
+                           value="{{ form_data.total_fees|default:'0' }}">
+                </div>
+                <div class="form-group">
+                    <label>Fees Paid</label>
+                    <input type="number" step="0.01" name="fees_paid"
+                           value="{{ form_data.fees_paid|default:'0' }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Photo</label>
+                <input type="file" name="photo" accept="image/*" required>
+            </div>
+
+            <button type="submit" class="btn-submit">Add Student</button>
+        </form>
+    </div>
+
+</body>
+</html>
